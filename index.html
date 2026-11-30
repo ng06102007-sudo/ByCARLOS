@@ -59,12 +59,10 @@
   /* background clips (js/fond.js): each stays invisible until it is really playing, so Safari's play symbol never shows */
   .bgwrap { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: url("media/arriere%20plan%20-%20poster.png") center / cover no-repeat; }
   .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
-  /* phones: iPhone Safari draws the page under its bars but cuts fixed layers at the screen's edge, so there the background
-     (and the veil and tracking on it) is part of the page instead: stuck at the top, as tall as the whole screen with the
-     bars hidden (100lvh), each one pulled back by its own height so they stack and the page starts on top of them */
-  @media (pointer: coarse) {
-    .bgwrap, body .veil, canvas.tracking { position: sticky; inset: auto; top: 0; display: block; width: 100%; height: 100vh; height: 100lvh; margin-bottom: -100vh; margin-bottom: -100lvh; }
-  }
+  /* phones: iPhone Safari never draws the video under its bars; it paints them with the plain colour of a fixed element
+     touching the screen's edge. These two strips carry the colour of the video's top and bottom edge (script after fond.js) */
+  .edge { display: none; }
+  @media (pointer: coarse) { .edge { display: block; position: fixed; left: 0; right: 0; height: 6px; z-index: 1; pointer-events: none; } .edge.top { top: 0; } .edge.bottom { bottom: 0; } }
   .bg.on { opacity: 1; }
   .bg:not(.on) { visibility: hidden; transition: visibility 0s .1s; }   /* iPhone Safari keeps drawing a see-through video: take it off screen */
   .bg.on { visibility: visible; transition: none; }
@@ -2322,6 +2320,37 @@
   </main>
 
 <script src="js/fond.js?v=50"></script>
+<script>
+// phones: the colour of the background video's top and bottom edges, a few times a second, onto two thin fixed strips
+// (and the page itself), so iPhone Safari's bars take the colours of the page instead of a plain band
+(() => {
+  if (!matchMedia('(pointer: coarse)').matches) return;
+  const strip = cls => { const d = document.createElement('div'); d.className = 'edge ' + cls; d.setAttribute('aria-hidden', 'true'); document.body.prepend(d); return d; };
+  const top = strip('top'), bottom = strip('bottom');
+  const wrap = document.getElementById('bgwrap'), veil = document.querySelector('.veil');
+  const cv = document.createElement('canvas'); cv.width = cv.height = 16;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  const rgba = s => (s.match(/[\d.]+/g) || []).map(Number);
+  const tint = rgb => {                                                  // the veil over the video, when it is showing
+    const [r, g, b, a = 1] = rgba(getComputedStyle(veil).backgroundColor), k = a * (+getComputedStyle(veil).opacity || 0);
+    return rgb.map((v, i) => Math.round(v * (1 - k) + [r, g, b][i] * k));
+  };
+  const row = (d, y) => { const s = [0, 0, 0]; for (let x = 4; x < 12; x++) for (let i = 0; i < 3; i++) s[i] += d[(y * 16 + x) * 4 + i]; return s.map(v => v / 8); };   // the middle: what a portrait screen shows
+  const css = c => `rgb(${c.join(',')})`;
+  const tick = () => {
+    if (getComputedStyle(wrap).display === 'none') { top.style.background = bottom.style.background = document.documentElement.style.backgroundColor = '#000'; return; }   // pages on plain black
+    const src = window.Fond && Fond.source();
+    if (!src || !(src.videoWidth || src.width)) return;
+    try {
+      ctx.drawImage(src, 0, 0, 16, 16);
+      const d = ctx.getImageData(0, 0, 16, 16).data, hi = tint(row(d, 0)), lo = tint(row(d, 15));
+      top.style.background = css(hi); bottom.style.background = css(lo);
+      document.documentElement.style.backgroundColor = css(hi);
+    } catch (e) { clearInterval(timer); }                               // pixels not readable (site opened as a local file)
+  };
+  const timer = setInterval(tick, 400);
+})();
+</script>
 <script src="js/tracking.js?v=9"></script>
 <script src="js/rig3d.js?v=18"></script>
 <script src="js/imac3d.js?v=3"></script>
