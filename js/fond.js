@@ -113,7 +113,7 @@ window.Fond = (() => {
     cv = document.createElement('canvas');
     cv.className = 'bg'; cv.setAttribute('aria-hidden', 'true');
     wrap.append(cv); ctx = cv.getContext('2d');
-    const fit = () => { const d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); };
+    const fit = () => { const d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(wrap.clientWidth * d); cv.height = Math.round(wrap.clientHeight * d); };   // the layer reaches past the screen (under iPhone Safari's bars)
     fit(); addEventListener('resize', fit);
   };
   const paint = (img, w, h) => {

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>Portfolio — BYCARLOS</title>
   <link rel="icon" type="image/png" sizes="64x64" href="media/icone%2064.png">
@@ -60,6 +60,9 @@
   /* background clips (js/fond.js): each stays invisible until it is really playing, so Safari's play symbol never shows */
   .bgwrap { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: url("media/arriere%20plan%20-%20poster.png") center / cover no-repeat; }
   .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+  /* phones: the background (and what sits on it) reaches past the top and bottom of the screen, so the clip goes on under
+     iPhone Safari's bars instead of a plain band (js/fond.js and js/tracking.js measure the layer, not the screen) */
+  @media (pointer: coarse) { .bgwrap, body .veil { inset: -110px 0; } canvas.tracking { inset: -110px 0; height: calc(100% + 220px); } }
   .bg.on { opacity: 1; }
   .bg:not(.on) { visibility: hidden; transition: visibility 0s .1s; }   /* iPhone Safari keeps drawing a see-through video: take it off screen */
   .bg.on { visibility: visible; transition: none; }
@@ -84,7 +87,7 @@
 
   /* ---------- the receipt ---------- */
   main { position: relative; z-index: 2; min-height: 100vh; min-height: 100dvh;
-    display: flex; align-items: center; justify-content: center; padding: 40px 16px 32px; }
+    display: flex; align-items: center; justify-content: center; padding: 40px max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left)); }   /* clear of the notch in landscape */
   main:has(.sheet:not([hidden])) { align-items: flex-start; padding-top: 22px; }   /* My projects: up at the top */
 
   /* no paper: the receipt is printed straight onto the video, it scrolls down as if it came out of the till */
@@ -216,7 +219,7 @@
   body:has(#case-gamar:not([hidden])) .veil, body:has(.gm-watch:not([hidden])) .veil { background: #000; opacity: 1; }
   body:has(#case-gamar:not([hidden])) :is(.bgwrap, .grain, .tracking), body:has(.gm-watch:not([hidden])) :is(.bgwrap, .grain, .tracking) { display: none; }   /* hidden under the black anyway: not drawn at all */   /* GAMAR: the whole page on pure black, the background video hidden */
   main:has(.case:not([hidden])) { align-items: flex-start; padding-top: 22px; padding-bottom: 64px; }
-  .case { width: 44em; max-width: calc(100vw - 32px);
+  .case { width: 44em; max-width: calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));
     font-family: "Helv LT", "Helvetica LT Pro", Helvetica, Arial, sans-serif; font-weight: 300; font-variant-numeric: tabular-nums;
     font-size: clamp(12px, 3.4vw, 15px); line-height: 1.5; color: var(--ink); letter-spacing: .01em;
     text-shadow: 0 1px 2px rgba(0,0,0,.45), 0 0 14px rgba(0,0,0,.25); animation: fadein .6s ease both; }
@@ -2316,8 +2319,8 @@
         </article>
   </main>
 
-<script src="js/fond.js?v=49"></script>
-<script src="js/tracking.js?v=8"></script>
+<script src="js/fond.js?v=50"></script>
+<script src="js/tracking.js?v=9"></script>
 <script src="js/rig3d.js?v=18"></script>
 <script src="js/imac3d.js?v=3"></script>
 <script src="js/watch3d.js?v=17"></script>

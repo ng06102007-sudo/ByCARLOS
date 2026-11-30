@@ -27,20 +27,22 @@ window.Tracking = (() => {
   let gray = null, prev = null, readable = true;
   let points = [], boxes = [], nextId = 1, frameNo = 0;
   let running = false, raf = 0, lastT = 0, lastDetect = 0, lastBox = 0, alpha = 0, fading = 0;
-  let protectedRects = [], getRects = () => [], staticTimer = 0;
+  let protectedRects = [], getRects = () => [], staticTimer = 0, top0 = 0;
+  const rectsHere = () => getRects().map(r => ({ left: r.left, right: r.right, top: r.top - top0, bottom: r.bottom - top0 }));   // screen → layer coordinates
 
   const rand = (a, b) => a + Math.random() * (b - a);
   const pad = (n, l) => String(Math.round(n)).padStart(l, '0');
 
   function resize() {
     dpr = Math.min(devicePixelRatio || 1, 2);
-    W = innerWidth; H = innerHeight; mobile = W < 700;
+    const box = cv.getBoundingClientRect();                                   // the layer reaches past the screen like the background (under iPhone Safari's bars)
+    W = box.width || innerWidth; H = box.height || innerHeight; top0 = box.top; mobile = W < 700;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     AW = mobile ? 120 : 192; AH = Math.max(40, Math.round(AW * H / W)); k = W / AW;
     an.width = AW; an.height = AH;
     gray = new Float32Array(AW * AH); prev = new Float32Array(AW * AH);
     points = []; boxes = [];
-    protectedRects = getRects();
+    protectedRects = rectsHere();
   }
 
   // ---------- reading the background ----------
@@ -263,7 +265,7 @@ window.Tracking = (() => {
       if (reduceMotion.matches || !raf) { running = false; cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, cv.width, cv.height); return; }
       fading = -1;
     },
-    refreshRects() { protectedRects = getRects(); },
+    refreshRects() { protectedRects = rectsHere(); },
     state: () => ({ points: points.length, live: points.filter(p => !p.dying).length, boxes: boxes.length, readable, frameNo, alpha, AW, AH,
       src: (window.Fond && Fond.source && Fond.source() || {}).tagName,
       pts: points.map(p => [Math.round(p.sx), Math.round(p.sy), p.id, p.blue ? 1 : 0]),
