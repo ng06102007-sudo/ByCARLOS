@@ -59,9 +59,12 @@
   /* background clips (js/fond.js): each stays invisible until it is really playing, so Safari's play symbol never shows */
   .bgwrap { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: url("media/arriere%20plan%20-%20poster.png") center / cover no-repeat; }
   .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
-  /* phones: the background (and what sits on it) reaches past the top and bottom of the screen, so the clip goes on under
-     iPhone Safari's bars instead of a plain band (js/fond.js and js/tracking.js measure the layer, not the screen) */
-  @media (pointer: coarse) { .bgwrap, body .veil { inset: -110px 0; } canvas.tracking { inset: -110px 0; height: calc(100% + 220px); } }
+  /* phones: iPhone Safari draws the page under its bars but cuts fixed layers at the screen's edge, so there the background
+     (and the veil and tracking on it) is part of the page instead: stuck at the top, as tall as the whole screen with the
+     bars hidden (100lvh), each one pulled back by its own height so they stack and the page starts on top of them */
+  @media (pointer: coarse) {
+    .bgwrap, body .veil, canvas.tracking { position: sticky; inset: auto; top: 0; display: block; width: 100%; height: 100vh; height: 100lvh; margin-bottom: -100vh; margin-bottom: -100lvh; }
+  }
   .bg.on { opacity: 1; }
   .bg:not(.on) { visibility: hidden; transition: visibility 0s .1s; }   /* iPhone Safari keeps drawing a see-through video: take it off screen */
   .bg.on { visibility: visible; transition: none; }
