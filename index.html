@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05070d">
 <title>Portfolio — BYCARLOS</title>
   <link rel="icon" type="image/png" sizes="64x64" href="media/icone%2064.png">
   <link rel="icon" type="image/png" sizes="512x512" href="media/icone.png">
@@ -51,13 +52,13 @@
   a, a *, .frame.is-link, .frame.is-link *, .stills img, img.cast, .zoom, .zoom * { cursor: url("media/curseur%20retro%20main%20noir.png") 9 1, pointer;
     cursor: -webkit-image-set(url("media/curseur%20retro%20main%20noir.png") 1x, url("media/curseur%20retro%20main%20noir@2x.png") 2x) 9 1, pointer; }
   /* the first frame sits behind everything, so there is never an empty or "play" screen while the video starts */
-  html { background: #05070d url("media/arriere%20plan%20-%20poster.png") center / cover no-repeat fixed; }
+  html { background: #05070d; }   /* plain: iPhone Safari shows it under its bars and past the ends of the page */
   html, body { min-height: 100%; color: #fff; }
   html { overflow-x: hidden; }   /* the viewport never scrolls sideways (full-width bands use 100vw) */
   body { font-family: system-ui, sans-serif; overflow-x: hidden; overflow-x: clip; }   /* clip, not a scroll box: lets the 3D stages stick (position: sticky) */
 
   /* background clips (js/fond.js): each stays invisible until it is really playing, so Safari's play symbol never shows */
-  .bgwrap { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .bgwrap { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: url("media/arriere%20plan%20-%20poster.png") center / cover no-repeat; }
   .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
   .bg.on { opacity: 1; }
   .bg:not(.on) { visibility: hidden; transition: visibility 0s .1s; }   /* iPhone Safari keeps drawing a see-through video: take it off screen */
@@ -289,6 +290,13 @@
   .sw-track img, .sw-twin img { display: block; height: min(62vh, 30em); width: auto; aspect-ratio: 9 / 16; object-fit: cover; margin: 0 .3em; background: #000; }
   .sw-twin { display: flex; }
   @media (prefers-reduced-motion: reduce) { .sw-twin { display: none; } }
+  /* iMac page: the tutorial wider than the text column, and the hand-held photos (4:3) in a band */
+  .player.big { width: min(calc(100vw - 32px), 96em); margin-left: calc(50% - min(calc(50vw - 16px), 48em)); }
+  .sw-marquee.hand .sw-track img, .sw-marquee.hand .sw-twin img { aspect-ratio: 4 / 3; height: min(46vh, 22em); }
+  #case-imac { width: 72em; }   /* this page spreads wider than the others */
+  #case-imac > p:not(.caption):not(.center) { max-width: 60em; }
+  .stills.notice { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .stills.notice { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .sw-tools { display: flex; justify-content: center; gap: 2.6em; margin: .4em 0 1em; font-size: .78em; letter-spacing: .14em; text-transform: uppercase; }
   .sw-tools span { display: flex; flex-direction: column; align-items: center; gap: .7em; }
   .sw-tools img { width: 5.2em; height: 5.2em; object-fit: contain; }
@@ -991,6 +999,8 @@
   .step b { font-weight: 300; text-transform: uppercase; letter-spacing: .02em; }
   .step span:last-child { padding-left: 0; }
   .case .total { font-size: 1.3em; }
+  @media (max-width: 640px) { .row.total { white-space: normal; } .row.total span:last-child { text-align: right; } }   /* a long result wraps instead of running off a phone screen */
+  @media (max-width: 640px) { .case .ab-tools-title { top: 30%; } }   /* phones: the title above the arch of tools, which is narrower than the title there */
   @media (max-width: 640px) { .stills { grid-template-columns: repeat(2, minmax(0, 1fr)); } .case p { margin-left: 0; } }
   @media (prefers-reduced-motion: reduce) { .case { animation: none; } .veil { transition: none; } }
 </style>
@@ -2115,34 +2125,52 @@
         <!-- iMac 2009: an old all-in-one turned into an HDMI monitor -->
         <article class="case" id="case-imac" aria-label="iMac 2009 to HDMI monitor" hidden>
           <div class="row"><a href="#3d-modeling">← 3D Modeling</a><a class="back" href="#">Home</a></div>
+          <section class="rig3d" id="imac3d" aria-label="3D model of the enclosure: drag to turn it (swipe sideways on a phone), right-drag or two fingers to move it, pinch or use the buttons to zoom, scroll to take it apart">
+            <div class="rig3d-stage">
+              <canvas></canvas>
+              <ol class="rig3d-labels" aria-hidden="true"></ol>
+              <p class="rig3d-hint">Drag to turn · right-drag to move · pinch to zoom · scroll to take it apart ↓</p>
+              <div class="rig3d-tools" role="group" aria-label="Zoom">
+                <button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="reset" aria-label="Reset the view">↺</button>
+              </div>
+            </div>
+          </section>
+
           <h2 class="title">iMac 2009</h2>
           <p class="sub"><span>Upcycling · From computer to HDMI monitor</span><span class="muted">2026</span></p>
 
           <div class="rule" aria-hidden="true"></div>
-          <div class="player">
-            <video src="media/imac/tuto%20imac%20540p.mp4" poster="media/imac/photo%20163.jpg" controls playsinline preload="none"></video>
+          <div class="player big">
+            <video class="auto" src="media/imac/tuto%20imac%20540p.mp4" poster="media/imac/photo%20163.jpg" muted loop playsinline preload="metadata"></video>
           </div>
           <p class="caption">Step-by-step tutorial · 2:54 · shot in D-Log, graded</p>
-          <div class="rule" aria-hidden="true"></div>
-
-          <div class="spec"><span class="qty">01</span><span>Type</span><span>Upcycling · DIY electronics</span></div>
-          <div class="spec"><span class="qty">02</span><span>Object</span><span>Apple iMac 21.5″, late 2009</span></div>
-          <div class="spec"><span class="qty">03</span><span>Model</span><span>A1311 · iMac10,1</span></div>
-          <div class="spec"><span class="qty">04</span><span>Panel</span><span>LG LM215WF3 (SL)(A1) · 1920 × 1080</span></div>
-          <div class="spec"><span class="qty">05</span><span>Controller</span><span>M.NT68676 · HDMI / DVI / VGA</span></div>
-          <div class="spec"><span class="qty">06</span><span>Power</span><span>External 12 V · 5 A · 60 W</span></div>
-          <div class="spec"><span class="qty">07</span><span>Filmed on</span><span>DJI Osmo Pocket · D-Log</span></div>
           <div class="rule" aria-hidden="true"></div>
 
           <h3><span>The project</span></h3>
           <p>A 2009 iMac had become too old to use as a computer. Instead of throwing it away, I kept what still works perfectly: its Full HD screen and its aluminium body.</p>
           <p>I removed every computer part and installed a new controller board, so the LCD panel can be plugged straight into any modern computer over HDMI. An obsolete object gets a second life, without losing its design.</p>
+          <p>The aluminium body was still an iMac: a computer's chin, a computer's stand, a lot of empty space. Then, in a second phase, I designed a new enclosure around the panel alone — a thin frame, a flat back and a small bump that holds the boards and takes a standard VESA mount — printed in PETG.</p>
 
-          <h3><span>The kit</span></h3>
-          <img class="cast" src="media/imac/photo%20151.jpg" alt="The M.NT68676 controller kit: main HDMI board, LED backlight driver and cables laid flat" loading="lazy">
-          <p class="caption">Controller board, LED backlight driver and LVDS cable</p>
+          <h3><span>Assembly guide</span></h3>
+          <p>A wordless, step-by-step guide in the style of flat-pack furniture instructions, drawn from the 3D model: heat-set inserts, frame, cover, boards, panel, screws, and the VESA mount last.</p>
+          <div class="stills a4 notice">
+            <img src="media/imac/boitier/notice-01.jpg" alt="Assembly guide, page 1. Cover: the finished screen and the two people needed" loading="lazy">
+            <img src="media/imac/boitier/notice-02.jpg" alt="Assembly guide, page 2. Before you start: ask if in doubt, two people, a soldering iron at 220 °C, a 12 V supply" loading="lazy">
+            <img src="media/imac/boitier/notice-03.jpg" alt="Assembly guide, page 3. Contents: every printed part, insert and screw" loading="lazy">
+            <img src="media/imac/boitier/notice-04.jpg" alt="Assembly guide, page 4. Step 1: heat-set inserts in the frame tabs, the bump bosses and the 4 VESA holes" loading="lazy">
+            <img src="media/imac/boitier/notice-05.jpg" alt="Assembly guide, page 5. Step 2: the six frame pieces joined end to end with splice plates" loading="lazy">
+            <img src="media/imac/boitier/notice-06.jpg" alt="Assembly guide, page 6. Step 3: the six cover pieces joined with splice plates" loading="lazy">
+            <img src="media/imac/boitier/notice-07.jpg" alt="Assembly guide, page 7. Step 4: stand-offs on the tray, the HDMI board and LED driver clipped on" loading="lazy">
+            <img src="media/imac/boitier/notice-08.jpg" alt="Assembly guide, page 8. Step 5: the tray screwed into the VESA bump, the button board slid in" loading="lazy">
+            <img src="media/imac/boitier/notice-09.jpg" alt="Assembly guide, page 9. Steps 6 and 7: the bump screwed under the cover, foam on the pads" loading="lazy">
+            <img src="media/imac/boitier/notice-10.jpg" alt="Assembly guide, page 10. Step 8: the panel laid face down in the frame, on a soft cloth" loading="lazy">
+            <img src="media/imac/boitier/notice-11.jpg" alt="Assembly guide, page 11. Step 9: the cover lifted, the LVDS and LED cables plugged into the panel" loading="lazy">
+            <img src="media/imac/boitier/notice-12.jpg" alt="Assembly guide, page 12. Step 10: the cover closed on the frame with 16 countersunk screws" loading="lazy">
+            <img src="media/imac/boitier/notice-13.jpg" alt="Assembly guide, page 13. Step 11: the VESA mount, then HDMI and 12 V plugged in last" loading="lazy">
+            <img src="media/imac/boitier/notice-14.jpg" alt="Assembly guide, page 14. Done: the finished screen" loading="lazy">
+          </div>
 
-          <h3><span>Process</span></h3>
+          <h3><span>Phase 1 · From computer to monitor</span></h3>
           <div class="step"><span class="qty">01</span><span><b>Identify</b> — model A1311 and, above all, the panel reference: every LCD needs a controller made for it.</span></div>
           <div class="step"><span class="qty">02</span><span><b>Open</b> — the glass is held by magnets, not glue: two suction cups lift it off intact.</span></div>
           <div class="step"><span class="qty">03</span><span><b>Extract the panel</b> — eight Torx T10 screws, then four cables unplugged: vertical sync, backlight, LVDS video, temperature sensor.</span></div>
@@ -2155,20 +2183,53 @@
           <div class="step"><span class="qty">10</span><span><b>Fit &amp; close</b> — boards on insulating stands away from the aluminium, cables kept clear, HDMI and buttons within reach; panel screwed back and glass snapped on.</span></div>
 
           <h3><span>Photos</span></h3>
-          <div class="stills">
-            <img src="media/imac/photo%20153.jpg" alt="The iMac with its glass removed, next to the tools" loading="lazy">
-            <img src="media/imac/photo%20154.jpg" alt="Original inside: DVD drive, hard drive, logic board and power supply" loading="lazy">
-            <img src="media/imac/photo%20158.jpg" alt="Halfway through: drives removed, logic board still in place" loading="lazy">
-            <img src="media/imac/photo%20161.jpg" alt="The aluminium body, emptied" loading="lazy">
-            <img src="media/imac/photo%20160.jpg" alt="The new boards wired to the back of the LG panel" loading="lazy">
-            <img src="media/imac/photo%20163.jpg" alt="First light: the panel showing a computer's desktop over HDMI" loading="lazy">
+          <div class="sw-marquee hand" role="region" aria-label="Photos of the conversion, taken by hand">
+            <div class="sw-track"><img class="cast" src="media/imac/photo%20151.jpg" alt="The M.NT68676 controller kit: main HDMI board, LED backlight driver and cables laid flat" loading="lazy"><img class="cast" src="media/imac/photo%20153.jpg" alt="The iMac with its glass removed, next to the tools" loading="lazy"><img class="cast" src="media/imac/photo%20154.jpg" alt="Original inside: DVD drive, hard drive, logic board and power supply" loading="lazy"><img class="cast" src="media/imac/photo%20158.jpg" alt="Halfway through: drives removed, logic board still in place" loading="lazy"><img class="cast" src="media/imac/photo%20161.jpg" alt="The aluminium body, emptied" loading="lazy"><img class="cast" src="media/imac/photo%20160.jpg" alt="The new boards wired to the back of the LG panel" loading="lazy"><img class="cast" src="media/imac/photo%20163.jpg" alt="First light: the panel showing a computer's desktop over HDMI" loading="lazy"><span class="sw-twin" aria-hidden="true"><img class="cast" tabindex="-1" src="media/imac/photo%20151.jpg" alt="The M.NT68676 controller kit: main HDMI board, LED backlight driver and cables laid flat" loading="lazy"><img class="cast" tabindex="-1" src="media/imac/photo%20153.jpg" alt="The iMac with its glass removed, next to the tools" loading="lazy"><img class="cast" tabindex="-1" src="media/imac/photo%20154.jpg" alt="Original inside: DVD drive, hard drive, logic board and power supply" loading="lazy"><img class="cast" tabindex="-1" src="media/imac/photo%20158.jpg" alt="Halfway through: drives removed, logic board still in place" loading="lazy"><img class="cast" tabindex="-1" src="media/imac/photo%20161.jpg" alt="The aluminium body, emptied" loading="lazy"><img class="cast" tabindex="-1" src="media/imac/photo%20160.jpg" alt="The new boards wired to the back of the LG panel" loading="lazy"><img class="cast" tabindex="-1" src="media/imac/photo%20163.jpg" alt="First light: the panel showing a computer's desktop over HDMI" loading="lazy"></span></div>
           </div>
+          <p class="caption">From the kit to first light · drag to slide</p>
+
+          <h3><span>Phase 2 · Designing a new enclosure</span></h3>
+          <p>Every dimension starts from the real parts: the panel with its brackets measured with a caliper (515 × 315 mm), the LG datasheet for the image area, and each board measured on the bench. The model is parametric, so a wrong measurement changes one number, not the whole design. Before printing, I checked that nothing touches the panel: it rests on a 2.4 mm front lip, is centred by stops at the top and bottom, and is held from behind by foam pads on the cover.</p>
+          <div class="stills two">
+            <img src="media/imac/boitier/rendu%20face.jpg" alt="Render of the enclosure from the front: a thin white frame around the black panel" loading="lazy" style="aspect-ratio:16/10">
+            <img src="media/imac/boitier/rendu%20dos.jpg" alt="Render of the enclosure from the back: a flat cover with the VESA bump in the middle" loading="lazy" style="aspect-ratio:16/10">
+          </div>
+          <p class="caption">Blender renders · front and back</p>
+
+          <h3><span>Technical drawing</span></h3>
+          <img class="cast" src="media/imac/boitier/plan-01.jpg" alt="Technical drawing, sheet 1: front, side, back and bottom views, and a section through the edge" loading="lazy">
+          <img class="cast" src="media/imac/boitier/plan-02.jpg" alt="Technical drawing, sheet 2: the back bump with the boards, a section through it, how the parts are cut, and the parts list" loading="lazy">
+          <p class="caption">2 A3 sheets · dimensions in mm · <a href="media/imac/boitier/plan%20technique%20boitier%20imac.pdf" download>Download the PDF</a></p>
+
+          <div class="rule" aria-hidden="true"></div>
+          <div class="spec"><span class="qty">01</span><span>Type</span><span>Upcycling · DIY electronics · product design</span></div>
+          <div class="spec"><span class="qty">02</span><span>Object</span><span>Apple iMac 21.5″, late 2009</span></div>
+          <div class="spec"><span class="qty">03</span><span>Model</span><span>A1311 · iMac10,1</span></div>
+          <div class="spec"><span class="qty">04</span><span>Panel</span><span>LG LM215WF3 (SL)(A1) · 1920 × 1080</span></div>
+          <div class="spec"><span class="qty">05</span><span>Controller</span><span>M.NT68676 · HDMI / DVI / VGA</span></div>
+          <div class="spec"><span class="qty">06</span><span>Power</span><span>External 12 V · 5 A · 60 W</span></div>
+          <div class="spec"><span class="qty">07</span><span>Size</span><span>522.2 × 322.2 × 63.6 mm</span></div>
+          <div class="spec"><span class="qty">08</span><span>Weight</span><span>≈ 1 kg of PETG · enclosure, without the panel</span></div>
+          <div class="spec"><span class="qty">09</span><span>Walls</span><span>3 mm · borders 21.6 / 25.7 mm</span></div>
+          <div class="spec"><span class="qty">10</span><span>Parts</span><span>14 · 6 frame, 6 cover, VESA bump, board tray</span></div>
+          <div class="spec"><span class="qty">11</span><span>Mount</span><span>VESA 75 / 100 · M4 inserts</span></div>
+          <div class="spec"><span class="qty">12</span><span>Print</span><span>PETG · Bambu Lab X2D · 10 plates</span></div>
+          <div class="spec"><span class="qty">13</span><span>Filmed on</span><span>DJI Osmo Pocket · D-Log</span></div>
+          <div class="rule" aria-hidden="true"></div>
+
+          <h3><span>Tools</span></h3>
+          <div class="sw-tools" aria-label="Software used"><span><img src="media/logos%20logiciels/blender.png" alt="">Blender</span><span><img src="media/logos%20logiciels/bambu%20studio.png" alt="">Bambu Studio</span></div>
+
+          <h3><span>Printing</span></h3>
+          <p>The print bed is 256 × 256 mm and the enclosure is twice as wide, so it is cut into pieces joined by glued splice plates. Each piece is oriented to print without fragile bridges: the screw tabs sit on the stops, the port window and button slot open to the edge, and the bosses of the bump have 45° cones so they hold themselves up.</p>
+          <img class="cast" src="media/imac/boitier/rendu%20plateaux.jpg" alt="The ten print plates side by side: frame pieces, cover pieces, the VESA bump and the board tray" loading="lazy" style="aspect-ratio:2.2/1;object-fit:cover;background:#bdbdbd">
+          <p class="caption">10 plates · ≈ 1 kg of PETG · ≈ 15–25 h</p>
 
           <h3><span>What I learned</span></h3>
-          <p>How an all-in-one computer is built inside, how an LCD panel works — one circuit for the image, another for the light — and how to fit new electronics into an existing object. A design approach based on repair and reuse: rather than replacing an object, change what it does.</p>
+          <p>How an all-in-one computer is built inside, how an LCD panel works — one circuit for the image, another for the light — and how to fit new electronics into an existing object. Then how to design an object around parts that already exist — measuring before drawing, cutting a large part to fit a small printer, and explaining the assembly with drawings only. A design approach based on repair and reuse: rather than replacing an object, change what it does.</p>
 
           <div class="rule double" aria-hidden="true"></div>
-          <div class="row total"><span>Result</span><span>21.5″ Full HD · HDMI</span></div>
+          <div class="row total"><span>Result</span><span>21.5″ Full HD · HDMI · 3D-printed enclosure</span></div>
           <div class="rule double" aria-hidden="true"></div>
           <p class="center small" style="margin:.8em 0 0">*** Second life ***</p>
           <div class="row" style="margin-top:1.4em"><a href="#3d-modeling">← 3D Modeling</a><a class="back" href="#">Home</a></div>
@@ -2258,6 +2319,7 @@
 <script src="js/fond.js?v=49"></script>
 <script src="js/tracking.js?v=8"></script>
 <script src="js/rig3d.js?v=18"></script>
+<script src="js/imac3d.js?v=3"></script>
 <script src="js/watch3d.js?v=17"></script>
 <script src="js/figure3d.js?v=3"></script>
 <script src="js/gamar-light.js?v=5"></script>
